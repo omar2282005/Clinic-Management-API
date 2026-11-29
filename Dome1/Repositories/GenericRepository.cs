@@ -45,9 +45,6 @@ namespace Dome1.Repositories
             _dbSet.Remove(entity);
         }
 
-        public void Save()
-        {
-            throw new NotImplementedException();
-        }
+
     }
 }

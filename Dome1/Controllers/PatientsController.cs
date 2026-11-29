@@ -37,7 +37,7 @@ namespace Dome1.Controllers
                     "pageNumber and pageSize must be greater than zero."
                 );
 
-            IEnumerable<Patient> query = _unitOfWork.Patients.GetAll();
+            IEnumerable<Patient> query = _unitOfWork.Patients.GetAll().Where(p => !p.IsDeleted);
             if (!string.IsNullOrWhiteSpace(name))
             {
                 query=query.Where(p=>p.Name.Contains(name,StringComparison.OrdinalIgnoreCase));
@@ -74,9 +74,9 @@ namespace Dome1.Controllers
         public IActionResult GetById([FromRoute] int id)
         {
             var patient = _unitOfWork.Patients.GetById(id);
-            if (patient == null)
+            if (patient is null || patient.IsDeleted)
                 return NotFound();
-             var patientDto = new PatientDto
+            var patientDto = new PatientDto
              {
                         Id = patient.Id,
                         FullName = patient.Name,
@@ -105,7 +105,7 @@ namespace Dome1.Controllers
         [ProducesResponseType(
             StatusCodes.Status415UnsupportedMediaType
         )]
-        public IActionResult Add([FromBody] CreatePatientDto createPatientDto)
+        public async Task<IActionResult> AddAsync([FromBody] CreatePatientDto createPatientDto)
         {
             var patient = new Patient
             {
@@ -115,7 +115,7 @@ namespace Dome1.Controllers
 
             _unitOfWork.Patients.Add(patient);
 
-            _unitOfWork.Save();
+            await _unitOfWork.SaveAsync();
 
             var patientDto = new PatientDto
             {
@@ -131,7 +131,7 @@ namespace Dome1.Controllers
             );
         }
         [HttpPut("{id:int}")]
-        public IActionResult Update([FromRoute]int id,[FromBody] Patient updatedPatient)
+        public async Task<IActionResult> UpdateAsync([FromRoute]int id,[FromBody] Patient updatedPatient)
         {
             
 
@@ -140,18 +140,13 @@ namespace Dome1.Controllers
 
             if (patient == null)
                 return NotFound();
-            var patientToUpdate = new Patient
-            {
-                Id = id,
-                Name = updatedPatient.Name,
-                Age = updatedPatient.Age
-            };
-            _unitOfWork.Save();
-            _unitOfWork.Patients.Update(patientToUpdate);
+            patient.Name = updatedPatient.Name;
+            patient.Age = updatedPatient.Age;
+            await _unitOfWork.SaveAsync();
             return NoContent();
         }
         [HttpDelete("{id:int}")]
-        public IActionResult Delete([FromRoute] int id)
+        public async Task<IActionResult> DeleteAsync([FromRoute] int id)
         {
             var patient =
                 _unitOfWork.Patients.GetById(id);
@@ -159,9 +154,9 @@ namespace Dome1.Controllers
             if (patient is null)
                 return NotFound();
 
-            _unitOfWork.Patients.Delete(patient);
+            patient.IsDeleted = true;
 
-            _unitOfWork.Save();
+            await _unitOfWork.SaveAsync();
 
             return NoContent();
         }

@@ -14,7 +14,7 @@ namespace Dome1.Repositories
 
             void Delete(TEntity entity);
 
-            void Save();
+           
         }
     }
 

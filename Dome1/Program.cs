@@ -5,6 +5,8 @@ using System.Reflection;
 
 
 using Dome1.UnitOfWork;
+using Dome1.Repositories;
+using Dome1.Services;
 namespace Dome1
 {
     public class Program
@@ -27,7 +29,11 @@ namespace Dome1
                 IUnitOfWork,
                 ClinicUnitOfWork
             >();
-
+            builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
+            builder.Services.AddScoped<IDoctorAvailabilityService,DoctorAvailabilityService>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+            builder.Services.AddScoped<IPatientMedicalHistoryService,PatientMedicalHistoryService>();
 
             builder.Services.AddCors(options =>
             {
